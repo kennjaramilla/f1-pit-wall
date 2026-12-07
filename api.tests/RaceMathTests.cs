@@ -86,4 +86,18 @@ public class RaceMathTests
         Assert.Equal((30, 40), RaceMath.LocationAt(pts, 999));
         Assert.Null(RaceMath.LocationAt([], 0));
     }
+
+    [Fact]
+    public void FinishingOrder_uses_each_drivers_last_position_and_grid_before_the_start()
+    {
+        var order = RaceMath.FinishingOrder([
+            (1, -60_000, 3), (1, 0, 2), (1, 5_000_000, 1),
+            (4, -60_000, 1), (4, 4_000_000, 2),
+            (16, 100, 3),
+        ]);
+        Assert.Equal([1, 4, 16], order.Select(p => p.Driver));
+        Assert.Equal(new FinishingPlace(1, 1, 2), order[0]);
+        Assert.Equal(1, order[1].Grid);
+        Assert.Null(order[2].Grid); // no position before lights out
+    }
 }
