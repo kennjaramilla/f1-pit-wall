@@ -126,15 +126,25 @@ public class RaceQueries(PitWallDb db)
 
     private async Task<RaceSummaryDto> Summary(RaceSession s, CancellationToken ct)
     {
-        var finalPositions = await db.Positions.AsNoTracking()
+        var positions = await db.Positions.AsNoTracking()
             .Where(p => p.SessionKey == s.SessionKey)
             .Select(p => new { p.DriverNumber, p.Date, p.Position })
             .ToListAsync(ct);
-        var winnerNumber = finalPositions.Where(p => p.Position == 1).MaxBy(p => p.Date)?.DriverNumber;
-        var w = winnerNumber is null ? null
-            : await db.Drivers.AsNoTracking().SingleOrDefaultAsync(d => d.SessionKey == s.SessionKey && d.Number == winnerNumber, ct);
+        var winnerNumber = positions.Where(p => p.Position == 1).MaxBy(p => p.Date)?.DriverNumber;
+        var top3 = RaceMath.FinishingOrder(positions.Select(p => (p.DriverNumber, (long)(p.Date - s.RaceStartUtc).TotalMilliseconds, p.Position)))
+            .Take(3).ToList();
+        var numbers = top3.Select(p => p.Driver).Append(winnerNumber ?? -1).ToList();
+        var drivers = await db.Drivers.AsNoTracking()
+            .Where(d => d.SessionKey == s.SessionKey && numbers.Contains(d.Number))
+            .ToDictionaryAsync(d => d.Number, ct);
+        var w = winnerNumber is { } n ? drivers.GetValueOrDefault(n) : null;
+        var podium = top3.Where(p => drivers.ContainsKey(p.Driver))
+            .Select(p => (Place: p, D: drivers[p.Driver]))
+            .Select(x => new PodiumDto(x.Place.Position, x.D.Number, x.D.Acronym, x.D.FullName, x.D.Team, x.D.Colour, x.Place.Grid))
+            .ToArray();
         return new RaceSummaryDto(s.SessionKey, s.Year, s.Name, s.Country, s.Circuit, s.RaceStartUtc, s.TotalLaps,
             w is null ? null : new WinnerDto(w.Number, w.Acronym, w.FullName, w.Team, w.Colour),
+            podium,
             await Outline(s.SessionKey, 4, ct));
     }
 

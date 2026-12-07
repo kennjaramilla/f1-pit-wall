@@ -4,9 +4,12 @@ namespace F1PitWall.Api.Contracts;
 
 public record RaceSummaryDto(
     int SessionKey, int Year, string Name, string Country, string Circuit, DateTimeOffset RaceStartUtc,
-    int TotalLaps, WinnerDto? Winner, int[][] Outline);
+    int TotalLaps, WinnerDto? Winner, PodiumDto[] Podium, int[][] Outline);
 
 public record WinnerDto(int Number, string Acronym, string FullName, string Team, string Colour);
+
+/// Grid is the starting position, or null when no position was recorded before lights out.
+public record PodiumDto(int Position, int Number, string Acronym, string FullName, string Team, string Colour, int? Grid);
 
 public record DriverDto(int Number, string Acronym, string FullName, string Team, string Colour, string? HeadshotUrl);
 
