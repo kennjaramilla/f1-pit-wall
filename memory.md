@@ -7,7 +7,7 @@ Context for anyone (or any future session) picking this project up. Read this an
 - Live: https://kenn-pit-wall.vercel.app (alias; also https://f1-pit-wall-iota.vercel.app). Vercel project `ken-vercel-062926/f1-pit-wall`, Root Directory `web`, git-connected: every push to `main` deploys. Note `f1-pit-wall.vercel.app` belongs to someone else.
 - Repo: https://github.com/kennjaramilla/f1-pit-wall (public)
 - Races cached: 9839 Abu Dhabi 2025, 9947 Britain 2025, 9912 Italy 2025
-- Tests: xUnit 11, Vitest 49, Cypress 14, all green locally. CI runs dotnet build/test plus web lint, typecheck, Vitest and build.
+- Tests: xUnit 19, Vitest 61, Cypress 15, all green locally. CI runs dotnet build/test plus web lint, typecheck, Vitest and build.
 - Vercel env: `AUTH_SECRET` (production). The API needs the same value as `Auth__Secret` in live mode.
 
 ## How to update
@@ -47,6 +47,12 @@ Context for anyone (or any future session) picking this project up. Read this an
 - **Auth: BFF plus httpOnly cookie.** The token never reaches JavaScript, which removes XSS token theft. The Next.js route attaches it as a Bearer token for the API. A shared-secret HS256 JWT keeps the demo self-contained. In production on AWS I'd use Cognito or another OIDC provider (asymmetric keys, JWKS rotation, MFA) and keep the same policy-based checks in .NET. UI gating is UX only; the proxy and the API enforce access.
 - **Least privilege and audit** (HIPAA-style "minimum necessary"): roles inherit upward from one permission table that is checked server-side. An audit log of sign-ins and admin actions is on the roadmap.
 - **Accessibility as a feature:** keyboard shortcuts, native `<dialog>`, WAI-ARIA tabs, tyre letters as well as colours, dashed teammate lines, AA contrast, reduced-motion support, axe in CI-ready Cypress specs.
+
+## Race card podium
+
+- `RaceSummaryDto.Podium` carries the top three with their grid slot. `RaceMath.FinishingOrder` takes each driver's last known position; the grid is the last position before lights out, or null if none was recorded (then no ▲/▼ is shown).
+- The picker falls back to the old winner line when a summary has no podium. `Winner` stays on the DTO for compatibility.
+- Changing the summary changes every race bundle too (the bundle embeds it), so re-export the whole snapshot.
 
 ## Race notes
 

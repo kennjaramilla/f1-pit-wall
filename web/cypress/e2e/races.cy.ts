@@ -9,4 +9,14 @@ describe("race picker", () => {
     cy.location("pathname").should("eq", "/race/9839");
     cy.contains("h1", "Abu Dhabi Grand Prix");
   });
+
+  it("shows the podium from the snapshot on each card", () => {
+    cy.login("Viewer");
+    cy.visit("/");
+    cy.contains("[data-cy=race-card]", "British Grand Prix").within(() => {
+      cy.get("[data-cy=podium] li").should("have.length", 3);
+      cy.get("[data-cy=podium] li").eq(0).should("contain", "Lando Norris");
+      cy.get("[data-cy=podium] li").eq(2).should("contain", "Nico Hulkenberg").and("contain", "▲16");
+    });
+  });
 });

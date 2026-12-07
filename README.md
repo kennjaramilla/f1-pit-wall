@@ -66,7 +66,7 @@ Docker (API only): `docker build -f api/Dockerfile -t pit-wall-api . && docker r
 
 | Role | Can see |
 | --- | --- |
-| Viewer | Race picker, replay, timing tower, tyre strategy, gaps |
+| Viewer | Race picker (with podiums), replay, timing tower, tyre strategy, gaps |
 | Strategist | Everything above plus telemetry comparison |
 | Admin | Everything plus the admin page (users and roles) |
 
