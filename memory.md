@@ -31,6 +31,11 @@ Context for anyone (or any future session) picking this project up. Read this an
 - `fetchBaseQuery` builds a `Request`, which needs an absolute URL in tests, so the base URL is prefixed with `window.location.origin`.
 - The commit message `a2abec9 "drop generated agent notes"` should be reworded to something neutral. Rewriting history needs a force-push, which was not run.
 
+## Pit stop board
+
+- The Pit stops panel under the track map ranks stops by stationary time (`stopDuration`; untimed stops sort last). It reads the pits already in the race bundle, so there is no new endpoint or snapshot file.
+- It is spoiler-safe: `selectPitStops` (`store/pitStopSelectors.ts`) only returns stops made by the replay time unless "Whole race" is pressed. Clicking a stop selects the driver and seeks 3 s before pit entry.
+
 ## Design decisions & trade-offs (talking points)
 
 - **Snapshot mode.** Vercel can't host .NET, and the demo must not depend on a slow third-party API or a cold backend. The API exports its own responses, so the DTOs stay the single contract: the same RTK Query endpoints read either the files or the API. Trade-off: snapshot data is only as fresh as the last export.
