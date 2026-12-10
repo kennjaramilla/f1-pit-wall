@@ -11,6 +11,7 @@ import { raceOpened, selectionCleared } from "@/store/replaySlice";
 import { selectRaceModel } from "@/store/selectors";
 import { AnalysisTabs } from "./AnalysisTabs";
 import { Leaderboard } from "./Leaderboard";
+import { PitStopBoard } from "./PitStopBoard";
 import { RaceControlFeed } from "./RaceControlFeed";
 import { RaceHeader } from "./RaceHeader";
 import { ReplayControls } from "./ReplayControls";
@@ -71,7 +72,7 @@ function RaceDashboard({ model, replay }: { model: RaceModel; replay: ReturnType
       <div className="mx-auto max-w-[1600px] px-4 py-5">
         <RaceHeader model={model} />
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_1fr] lg:items-start">
           <Panel className="flex flex-col overflow-hidden">
             <div className="relative aspect-[4/3] max-h-[62vh] w-full p-3 sm:aspect-[16/10]">
               {replay.data ? (
@@ -99,12 +100,14 @@ function RaceDashboard({ model, replay }: { model: RaceModel; replay: ReturnType
             </div>
           </Panel>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <Panel title="Timing" id="timing" actions={<span className="text-xs text-muted">Click a driver to follow</span>}>
               <Leaderboard model={model} />
             </Panel>
             <RaceControlFeed />
           </div>
+
+          <PitStopBoard className="lg:col-start-1 lg:row-start-2" />
         </div>
 
         <AnalysisTabs model={model} />

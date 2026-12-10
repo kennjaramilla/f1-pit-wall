@@ -9,6 +9,7 @@
    - **replay controls**: play/pause, lap jumps, speed, and a scrubber with safety car, VSC and red flag bands;
    - the **timing tower**: position, places gained since the start, gap to the leader, tyre and age, pit stops, IN PIT / OUT states;
    - the **race control** feed and a **track status** badge (green, SC, VSC, red, chequered).
+   - the **pit stop board** under the map: stops made so far ranked by stationary time (or the whole race), with the quickest crew; clicking a stop follows that driver into the pits.
 4. **Analyse.** Tabs below the replay:
    - **Tyre strategy:** stints per driver by compound, with a current-lap cursor.
    - **Gap to leader:** one line per driver. Hover isolates a line, click pins it. Teammates are told apart by dashes, not colour alone.
