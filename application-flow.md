@@ -3,7 +3,7 @@
 ## User flows
 
 1. **Sign in.** Any page redirects anonymous visitors to `/login?next=…`. One click on a demo account (Viewer, Strategist or Admin) sets the session cookie and returns the user to where they were.
-2. **Pick a race.** `/` lists cached races as cards (track outline, date, winner).
+2. **Pick a race.** `/` lists cached races as cards (track outline, date, podium). Each podium row shows places gained or lost from the grid; the grid is the last position recorded before lights out.
 3. **Replay.** `/race/[key]` shows:
    - the **track map** with every car, moving in real time at 1×–64×;
    - **replay controls**: play/pause, lap jumps, speed, and a scrubber with safety car, VSC and red flag bands;
@@ -43,7 +43,7 @@ sequenceDiagram
 
 | Method | Path | Policy | Returns |
 | --- | --- | --- | --- |
-| GET | `/api/races` | Viewer | race summaries with track outline |
+| GET | `/api/races` | Viewer | race summaries with track outline, winner and podium (with grid slots) |
 | GET | `/api/races/{key}` | Viewer | race bundle: drivers, laps, stints, pits, positions, events, track periods, gaps per lap, fastest laps, classification |
 | GET | `/api/races/{key}/replay` | Viewer | car positions on a fixed 500 ms grid (interleaved x/y arrays) |
 | GET | `/api/races/{key}/telemetry` | Strategist | drivers with telemetry |

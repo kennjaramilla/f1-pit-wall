@@ -8,6 +8,17 @@ export interface Winner {
   colour: string;
 }
 
+/** grid is null when no position was recorded before lights out. */
+export interface PodiumPlace {
+  position: number;
+  number: number;
+  acronym: string;
+  fullName: string;
+  team: string;
+  colour: string;
+  grid: number | null;
+}
+
 export interface RaceSummary {
   sessionKey: number;
   year: number;
@@ -17,6 +28,7 @@ export interface RaceSummary {
   raceStartUtc: string;
   totalLaps: number;
   winner: Winner | null;
+  podium: PodiumPlace[];
   outline: number[][];
 }
 

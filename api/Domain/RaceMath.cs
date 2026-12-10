@@ -6,6 +6,8 @@ public readonly record struct LapTiming(int Lap, long? StartMs, long? DurationMs
 
 public record TrackPeriod(string Kind, long StartMs, long EndMs);
 
+public record FinishingPlace(int Driver, int Position, int? Grid);
+
 public static class RaceMath
 {
     /// Linear resample onto a fixed grid; frames bridging a gap wider than maxGapMs stay null.
@@ -135,4 +137,16 @@ public static class RaceMath
         var f = b.T == a.T ? 0 : (double)(t - a.T) / (b.T - a.T);
         return ((int)Math.Round(a.X + (b.X - a.X) * f), (int)Math.Round(a.Y + (b.Y - a.Y) * f));
     }
+
+    /// Each driver's last known position, best first. Grid is the last position before lights out (T <= 0).
+    public static List<FinishingPlace> FinishingOrder(IEnumerable<(int Driver, long T, int Position)> positions) =>
+        positions.GroupBy(p => p.Driver)
+            .Select(g =>
+            {
+                var last = g.MaxBy(p => p.T);
+                var grid = g.Where(p => p.T <= 0).OrderBy(p => p.T).Select(p => (int?)p.Position).LastOrDefault();
+                return new FinishingPlace(g.Key, last.Position, grid);
+            })
+            .OrderBy(p => p.Position).ThenBy(p => p.Driver)
+            .ToList();
 }

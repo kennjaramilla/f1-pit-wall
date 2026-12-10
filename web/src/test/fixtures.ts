@@ -21,6 +21,7 @@ export function makeBundle(): RaceBundle {
       raceStartUtc: "2025-01-01T12:00:00Z",
       totalLaps: 3,
       winner: null,
+      podium: [],
       outline: [],
     },
     windowStartMs: -10_000,

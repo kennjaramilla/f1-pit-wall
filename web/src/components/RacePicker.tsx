@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { formatDate, hex } from "@/lib/format";
+import type { PodiumPlace } from "@/lib/types";
 import { errorMessage, useRacesQuery } from "@/store/f1Api";
 import { EmptyState, ErrorState, Skeleton, TrackOutline } from "./ui";
 
@@ -46,13 +47,17 @@ export function RacePicker() {
             <p className="text-sm text-muted">
               {r.circuit} · {r.totalLaps} laps
             </p>
-            {r.winner && (
-              <p className="mt-auto flex items-center gap-2 pt-4 text-sm">
-                <span aria-hidden className="h-4 w-1 rounded-sm" style={{ background: hex(r.winner.colour) }} />
-                <span className="text-muted">Winner</span>
-                <span className="font-semibold">{r.winner.fullName}</span>
-                <span className="text-muted">({r.winner.team})</span>
-              </p>
+            {r.podium.length > 0 ? (
+              <Podium places={r.podium} />
+            ) : (
+              r.winner && (
+                <p className="mt-auto flex items-center gap-2 pt-4 text-sm">
+                  <span aria-hidden className="h-4 w-1 rounded-sm" style={{ background: hex(r.winner.colour) }} />
+                  <span className="text-muted">Winner</span>
+                  <span className="font-semibold">{r.winner.fullName}</span>
+                  <span className="text-muted">({r.winner.team})</span>
+                </p>
+              )
             )}
             <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-accent">
               Open replay{" "}
@@ -64,5 +69,33 @@ export function RacePicker() {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Top three finishers with places gained or lost from the grid. */
+export function Podium({ places }: { places: PodiumPlace[] }) {
+  return (
+    <ol aria-label="Podium" data-cy="podium" className="mt-auto flex flex-col gap-1.5 pt-4 text-sm">
+      {places.map((p) => {
+        const delta = p.grid == null ? 0 : p.grid - p.position;
+        return (
+          <li key={p.number} className="flex items-center gap-2">
+            <span className="tabular w-6 text-xs font-semibold text-muted">P{p.position}</span>
+            <span aria-hidden className="h-4 w-1 rounded-sm" style={{ background: hex(p.colour) }} />
+            <span className={p.position === 1 ? "font-semibold" : ""}>{p.fullName}</span>
+            <span className="truncate text-xs text-muted">{p.team}</span>
+            {delta !== 0 && (
+              <span
+                className={`tabular ml-auto shrink-0 text-[11px] ${delta > 0 ? "text-green" : "text-red"}`}
+                title={`Started P${p.grid}, ${Math.abs(delta)} place${Math.abs(delta) > 1 ? "s" : ""} ${delta > 0 ? "gained" : "lost"}`}
+              >
+                {delta > 0 ? "▲" : "▼"}
+                {Math.abs(delta)}
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
